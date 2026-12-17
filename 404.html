@@ -361,7 +361,7 @@ input::-webkit-search-cancel-button,input::-webkit-search-decoration,input::-web
     <script>
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("/studymate/sw.js").catch(function () {});
+          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
         });
       }
     </script>
