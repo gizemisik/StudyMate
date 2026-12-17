@@ -1,4 +1,4 @@
-const ONBELLEK = "studymate-v2";
+const ONBELLEK = "studymate-v1";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(self.skipWaiting());
