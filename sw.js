@@ -1,19 +1,41 @@
-// Basit service worker: açılan dosyaları önbelleğe alır,
-// internet yokken önbellekteki kopyayı verir.
-const ONBELLEK = "uygulama-v1";
+const ONBELLEK = "studymate-v2";
 
-self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener("install", (event) => {
+  event.waitUntil(self.skipWaiting());
+});
 
-self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET") return;
-  e.respondWith(
-    fetch(e.request)
-      .then((cevap) => {
-        const kopya = cevap.clone();
-        caches.open(ONBELLEK).then((c) => c.put(e.request, kopya));
-        return cevap;
-      })
-      .catch(() => caches.match(e.request).then((c) => c || caches.match("./")))
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((anahtarlar) => Promise.all(
+        anahtarlar.filter((anahtar) => anahtar !== ONBELLEK).map((anahtar) => caches.delete(anahtar))
+      ))
+      .then(() => self.clients.claim())
   );
+});
+
+self.addEventListener("fetch", (event) => {
+  const istek = event.request;
+  if (istek.method !== "GET") return;
+
+  const url = new URL(istek.url);
+  const statikDosya = url.pathname.includes("/_expo/static/");
+  if (statikDosya) {
+    event.respondWith(
+      caches.match(istek).then((onbellekli) => onbellekli || fetch(istek).then((cevap) => {
+        if (cevap.ok) {
+          const kopya = cevap.clone();
+          caches.open(ONBELLEK).then((onbellek) => onbellek.put(istek, kopya));
+        }
+        return cevap;
+      }))
+    );
+    return;
+  }
+
+  if (istek.mode === "navigate") {
+    event.respondWith(
+      fetch(istek).catch(() => caches.match("/studymate/index.html").then((cevap) => cevap || caches.match(istek)))
+    );
+  }
 });
