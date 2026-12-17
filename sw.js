@@ -1,4 +1,4 @@
-const ONBELLEK = "studymate-v1";
+const ONBELLEK = "studymate-v2";
 
 function scopeUrl(dosya) {
   return new URL(dosya, self.registration.scope).href;
